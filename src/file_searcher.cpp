@@ -46,16 +46,28 @@ std::vector<std::string> FileSearcher::get_all_files(const std::string& director
     std::vector<std::string> files;
     
     try {
-        for (const auto& entry : fs::recursive_directory_iterator(directory_path)) {
-            if (entry.is_regular_file()) {
-                files.push_back(entry.path().string());
+        fs::recursive_directory_iterator it(directory_path, fs::directory_options::skip_permission_denied);
+        fs::recursive_directory_iterator end;
+
+        while (it != end) {
+            try {
+                if (it->is_regular_file()) {
+                    files.push_back(it->path().string());
+                }
+                ++it;  // manually increment inside try-catch
+            } catch (const fs::filesystem_error& e) {
+                std::cerr << "Error during iteration: " << e.what() << std::endl;
+                std::error_code ec;
+                it.increment(ec);  // force skip on error and keep going
             }
         }
     } catch (const fs::filesystem_error& e) {
-        std::cerr << "Error accessing directory: " << e.what() << std::endl;
+        std::cerr << "Failed to initialize directory iterator: " << e.what() << std::endl;
     }
     
+    std::cout << files.size() << std::endl;
     return files;
+
 }
 
 std::vector<SearchResult> FileSearcher::search_file(const std::string& file_path) {
