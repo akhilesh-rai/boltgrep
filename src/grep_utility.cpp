@@ -6,7 +6,7 @@
 
 namespace fs = std::filesystem;
 
-void GrepUtility::search(const std::string& query, const std::string& path) {
+void GrepUtility::search(const std::string& query, const std::string& path, const SearchOptions& options) {
     if (query.empty()) {
         std::cerr << "Error: Query cannot be empty" << std::endl;
         return;
@@ -25,7 +25,7 @@ void GrepUtility::search(const std::string& query, const std::string& path) {
     std::cout << "Searching for '" << query << "' in directory: " << path << std::endl;
     std::cout << "=================================================" << std::endl;
     
-    FileSearcher searcher(query);
+    FileSearcher searcher(query, options);
     auto results = searcher.search_directory(path);
     
     if (results.empty()) {

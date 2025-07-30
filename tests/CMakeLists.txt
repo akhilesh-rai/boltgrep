@@ -16,6 +16,7 @@ add_executable(test_grep
     test_main.cpp
     test_file_searcher.cpp
     test_thread_pool.cpp
+    test_case_insensitive.cpp
     test_framework.cpp
 )
 

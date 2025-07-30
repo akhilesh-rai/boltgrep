@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include "file_searcher.h"
 
 class GrepUtility {
 public:
@@ -19,5 +20,5 @@ public:
      * 
      * @warning Non-text files are automatically skipped. Errors during file access are logged but do not interrupt the search.
      */
-    static void search(const std::string &query, const std::string &path);
+    static void search(const std::string &query, const std::string &path, const SearchOptions& options = SearchOptions());
 };

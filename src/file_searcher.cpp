@@ -9,8 +9,12 @@
 
 namespace fs = std::filesystem;
 
-FileSearcher::FileSearcher(const std::string& query) 
-    : query_(query), thread_pool_(std::make_unique<ThreadPool>()) {}
+FileSearcher::FileSearcher(const std::string& query, const SearchOptions& options) 
+    : query_(query), options_(options), thread_pool_(std::make_unique<ThreadPool>()) {
+    if (options_.case_insensitive) {
+        query_lower_ = to_lower(query_);
+    }
+}
 
 std::vector<SearchResult> FileSearcher::search_directory(const std::string& directory_path) {
     std::vector<std::string> files = get_all_files(directory_path);
@@ -65,9 +69,7 @@ std::vector<std::string> FileSearcher::get_all_files(const std::string& director
         std::cerr << "Failed to initialize directory iterator: " << e.what() << std::endl;
     }
     
-    std::cout << files.size() << std::endl;
     return files;
-
 }
 
 std::vector<SearchResult> FileSearcher::search_file(const std::string& file_path) {
@@ -82,7 +84,7 @@ std::vector<SearchResult> FileSearcher::search_file(const std::string& file_path
     int line_number = 1;
     
     while (std::getline(file, line)) {
-        if (line.find(query_) != std::string::npos) {
+        if (matches_query(line)) {
             results.emplace_back(file_path, line_number, line);
         }
         line_number++;
@@ -134,4 +136,19 @@ bool FileSearcher::is_text_file(const std::string& file_path) {
     }
     
     return false;
+}
+
+std::string FileSearcher::to_lower(const std::string& str) const {
+    std::string result = str;
+    std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+    return result;
+}
+
+bool FileSearcher::matches_query(const std::string& line) const {
+    if (options_.case_insensitive) {
+        std::string line_lower = to_lower(line);
+        return line_lower.find(query_lower_) != std::string::npos;
+    } else {
+        return line.find(query_) != std::string::npos;
+    }
 }

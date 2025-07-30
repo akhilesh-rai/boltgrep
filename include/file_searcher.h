@@ -5,6 +5,14 @@
 #include <memory>
 #include "thread_pool.h"
 
+struct SearchOptions {
+    bool case_insensitive = false;
+    bool whole_words_only = false;
+    
+    SearchOptions() = default;
+    SearchOptions(bool ignore_case) : case_insensitive(ignore_case) {}
+};
+
 struct SearchResult {
     std::string file_path;
     int line_number;
@@ -16,7 +24,7 @@ struct SearchResult {
 
 class FileSearcher {
 public:
-    explicit FileSearcher(const std::string& query);
+    explicit FileSearcher(const std::string& query, const SearchOptions& options = SearchOptions());
     
     /**
      * @brief Searches all text files within a given directory for matches.
@@ -35,9 +43,13 @@ public:
     
 private:
     std::string query_;
+    std::string query_lower_;  // Lowercase version for case-insensitive search
+    SearchOptions options_;
     std::unique_ptr<ThreadPool> thread_pool_;
     
     std::vector<std::string> get_all_files(const std::string& directory_path);
     std::vector<SearchResult> search_file(const std::string& file_path);
     bool is_text_file(const std::string& file_path);
+    std::string to_lower(const std::string& str) const;
+    bool matches_query(const std::string& line) const;
 };
